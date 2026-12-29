@@ -15,7 +15,10 @@
     "node-p5": "^1.0.4"
   },
   "dependencies": {
+    "@fontsource-variable/anybody": "^6.0.1",
+    "@fontsource-variable/instrument-sans": "^6.0.0",
     "chromotome": "^1.21.4",
-    "p5": "^2.4.0"
+    "p5": "^2.4.0",
+    "three": "^0.188.0"
   }
 }

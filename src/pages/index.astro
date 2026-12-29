@@ -1,653 +1,371 @@
 ---
-// Component Imports
 import BaseHead from '../components/BaseHead.astro'
-import NameImage from '../components/NameImage.astro'
-import SocialLinks from '../components/SocialLinks.astro'
-import AvatarImage from '../components/AvatarImage.astro'
-import Wave from '../components/Wave.astro'
-import palette from '../lib/palette'
+import anybody from '@fontsource-variable/anybody/files/anybody-latin-wdth-normal.woff2?url'
+import instrument from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url'
+import '@fontsource-variable/anybody/wdth.css'
+import '@fontsource-variable/instrument-sans/wght.css'
+import '../styles/site.css'
+import { palettes, paletteCss } from '../lib/palettes'
+import { presets, voices } from '../lib/score'
 
-const colors = palette.find((p) => p.name === 'roygbiv-warm').colors
-const altColors = palette.find((p) => p.name === 'present-correct').colors
-const month = new Date().getMonth()
-const day = new Date().getDate()
-const year = new Date().getFullYear()
+const title = 'Nico Mitchell, Staff Software Engineer'
+const description = 'Nico Mitchell is a Staff Software Engineer at Convr, based in Metro Detroit.'
 
-let title = 'Nico Mitchell | Frontend Engineer 🏄🏻‍♂️'
-let description = 'Hi 👋🏻! Welcome to my personal website. Thanks for stopping by'
-let permalink = 'https://nicomitchell.com/'
+// each letter of the name has its own width, and stretches when a note plays
+const widths = [
+  [88, 112, 96, 106],
+  [84, 110, 92, 104, 86, 114, 94, 88],
+]
 ---
 
-<html lang='en'>
+<!doctype html>
+<html lang="en">
   <head>
-    <BaseHead title={title} description={description} permalink={permalink} />
-
-    <style is:global>
-      /* Fonts */
-      @font-face {
-        font-family: 'Karla';
-        font-style: normal;
-        font-weight: 400;
-        font-display: swap;
-        src: url(/fonts/karla.woff2) format('woff2');
-        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-          U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    <BaseHead {title} {description} permalink="https://nicomitchell.com/" />
+    <link rel="preload" href={anybody} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={instrument} as="font" type="font/woff2" crossorigin />
+    <style is:inline set:html={paletteCss} />
+    <script is:inline define:vars={{ palettes }}>
+      /* Returning visitors get the last palette they saw, before anything paints. */
+      let i = 0
+      try {
+        i = Number(localStorage.getItem('palette')) || 0
+      } catch {}
+      if (!palettes[i]) i = 0
+      const root = document.documentElement
+      root.dataset.palette = String(i)
+      if (i) {
+        root.style.colorScheme = palettes[i].scheme
+        for (const k in palettes[i].colors) root.style.setProperty('--' + k, palettes[i].colors[k])
       }
-      @font-face {
-        font-family: 'Karla';
-        font-style: normal;
-        font-weight: 700;
-        font-display: swap;
-        src: url(/fonts/karla.woff2) format('woff2');
-        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-          U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-      }
-
-      /* Tokens */
-      :root {
-        /* --text-color: black;
-        --background-color: white;
-        --link-hover-color: #841578; */
-        --text-color: white;
-        --background-color: #121111;
-        --link-hover-color: #d49dce;
-        --link-hover-gradient: #f6e5f4, #d49dce;
-      }
-
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --text-color: white;
-          --background-color: #121111;
-          --link-hover-color: #d49dce;
+    </script>
+    <noscript>
+      <style is:inline>
+        .stage,
+        .score {
+          display: none;
         }
-      }
-    </style>
-    <style is:global>
-      /* Reset */
-      html,
-      body,
-      div,
-      span,
-      h1,
-      h2,
-      h3,
-      h4,
-      h5,
-      h6,
-      p,
-      blockquote,
-      pre,
-      a,
-      abbr,
-      address,
-      big,
-      cite,
-      code,
-      del,
-      em,
-      img,
-      q,
-      s,
-      samp,
-      small,
-      strike,
-      strong,
-      sub,
-      sup,
-      tt,
-      var,
-      b,
-      u,
-      i,
-      dl,
-      dt,
-      dd,
-      ol,
-      ul,
-      li,
-      fieldset,
-      form,
-      label,
-      legend,
-      table,
-      caption,
-      tbody,
-      tfoot,
-      thead,
-      tr,
-      th,
-      td,
-      article,
-      aside,
-      canvas,
-      details,
-      embed,
-      figure,
-      figcaption,
-      footer,
-      header,
-      hgroup,
-      main,
-      menu,
-      nav,
-      output,
-      ruby,
-      section,
-      summary,
-      time,
-      mark,
-      audio,
-      video {
-        margin: 0;
-        padding: 0;
-        border: 0;
-        font-size: 100%;
-        font: inherit;
-        vertical-align: baseline;
-      }
-
-      /* HTML5 display-role reset for older browsers */
-      article,
-      aside,
-      details,
-      figcaption,
-      figure,
-      footer,
-      header,
-      hgroup,
-      main,
-      menu,
-      nav,
-      section {
-        display: block;
-      }
-      /* HTML5 hidden-attribute fix for newer browsers */
-      *[hidden] {
-        display: none;
-      }
-      body {
-        line-height: 1;
-      }
-      ol,
-      ul {
-        list-style: none;
-      }
-      blockquote,
-      q {
-        quotes: none;
-      }
-      blockquote:before,
-      blockquote:after,
-      q:before,
-      q:after {
-        content: '';
-        content: none;
-      }
-      table {
-        border-collapse: collapse;
-        border-spacing: 0;
-      }
-
-      * {
-        box-sizing: border-box;
-      }
-      /* End Reset */
-
-      /*  Utilties */
-      .sr-only:not(:focus):not(:active) {
-        clip: rect(0 0 0 0);
-        clip-path: inset(50%);
-        height: 1px;
-        overflow: hidden;
-        position: absolute;
-        white-space: nowrap;
-        width: 1px;
-      }
-      /* End Utilties */
-
-      /* Page Styles */
-      html {
-        height: 100%;
-        font-family:
-          'Karla',
-          -apple-system,
-          BlinkMacSystemFont,
-          helvetica,
-          arial,
-          sans-serif;
-        font-feature-settings:
-          'kern' 1,
-          'liga' 1,
-          'calt' 1,
-          'pnum' 1,
-          'tnum' 0,
-          'onum' 1,
-          'lnum' 0,
-          'dlig' 1;
-      }
-
-      body {
-        margin: 0;
-        padding: 0;
-        height: 100%;
-        min-width: 100%;
-        font-size: 18px;
-        color: var(--text-color);
-        background-color: var(--background-color);
-      }
-
-      a {
-        color: inherit;
-      }
-      a:hover {
-        color: var(--link-hover-color);
-      }
-
-      main {
-        min-height: 100vh;
-        min-width: 100vw;
-        padding: 0 2rem 2rem;
-        container-type: inline-size;
-        container-name: main;
-      }
-
-      footer {
-        container-type: inline-size;
-        container-name: footer;
-      }
-
-      @media (min-width: 58em) {
-        main {
-          padding: 0;
-        }
-
-        section {
-          max-width: 900px;
-          margin: 4rem auto;
-        }
-      }
-
-      /* Introduction */
-      header {
-        padding: 4rem 2rem 2rem;
-        container-type: inline-size;
-        container-name: header;
-      }
-
-      .header-image {
-        margin-bottom: 3rem;
-      }
-
-      .subtitle br {
-        display: none;
-      }
-
-      .subtitle {
-        background-color: #201b23;
-        border-radius: 88px;
-        font-size: 1rem;
-        padding: 2rem 1.5rem;
-        line-height: 1.7;
-        margin-bottom: 1.8rem;
-        margin-top: 1.5rem;
-        text-align: center;
-      }
-
-      @media (min-width: 58em) {
-        header {
-          padding: 0rem 2rem;
-          max-width: 900px;
-          margin: 4rem auto;
-          margin: 10rem auto 0rem;
-        }
-      }
-
-      @media (min-width: 58em) {
-        .header-image {
-          padding: 0rem 2rem;
-          margin-bottom: 4rem;
-        }
-
-        .subtitle {
-          padding: 2rem;
-          font-size: 1.2rem;
-          line-height: 1.9;
-        }
-
-        .subtitle br {
-          display: block;
-        }
-      }
-
-      /* About */
-      .about {
-        background-color: hsl(46deg 53% 39% / 26%);
-        color: hsl(44deg 85% 43%);
-        border-radius: 88px;
-        padding: 3rem 3rem;
-        font-size: 1.2rem;
-        line-height: 1.9;
-        margin-bottom: 1.8rem;
-        margin-top: 1.5rem;
-        transition:
-          background-color 0.4s cubic-bezier(0.55, 0.09, 0.68, 0.53),
-          color 0.4s cubic-bezier(0.55, 0.09, 0.68, 0.53);
-      }
-
-      .about p {
-        margin-bottom: 1.5rem;
-      }
-
-      [data-scroll='0'] .about,
-      [data-scroll='400'] .about {
-        background-color: hsl(46deg 53% 39% / 26%) !important;
-        color: hsl(44deg 85% 43%) !important;
-      }
-
-      [data-scroll='800'] .about {
-        background-color: rgba(152, 47, 112, 0.26) !important;
-        color: rgb(203, 16, 116) !important;
-      }
-
-      [data-scroll]:where(
-          :not([data-scroll='0']),
-          :not([data-scroll='400']),
-          :not([data-scroll='800'])
-        )
-        .about {
-        background-color: rgba(141, 47, 152, 0.26);
-        color: rgb(159, 16, 203);
-      }
-
-      @container main (min-width: 58em) {
-        .about {
-          padding: 4rem;
-        }
-      }
-
-      /* Projects */
-      .projects {
-        display: flex;
-        flex-direction: column;
-        gap: 1.5rem;
-      }
-      .projects .project {
-        position: relative;
-        -webkit-background-clip: text;
-        background-clip: text;
-      }
-      .projects .project::before {
-        position: absolute;
-        inset: -0.25em;
-        border: inherit;
-        border-radius: inherit;
-        background: inherit;
-        background-clip: border-box;
-        -webkit-mask:
-          var(--full) padding-box,
-          var(--full);
-        -webkit-mask-composite: xor;
-        mask:
-          var(--full) padding-box exclude,
-          var(--full);
-        content: '';
-      }
-      .project::after {
-        content: attr(data-ico);
-      }
-
-      .project {
-        --project-item-color: rgb(57, 154, 167);
-        --project-item-gradient-colors: rgb(184, 216, 220), rgb(39, 118, 120);
-        --full: linear-gradient(red 0 0);
-        --grad: linear-gradient(to right bottom, var(--project-item-gradient-colors));
-        border: solid 0.25em transparent;
-        background: var(--grad) border-box;
-        -webkit-text-fill-color: transparent;
-        text-decoration: none;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        border-radius: 88px;
-        padding: 4rem 4rem;
-        font-size: 1.4rem;
-        line-height: 1.9;
-        text-align: center;
-      }
-
-      .project span {
-        font-size: 1rem;
-      }
-
-      .project.project:hover {
-        --project-item-color: var(--link-hover-color) !important;
-        --project-item-gradient-colors: var(--link-hover-gradient);
-      }
-
-      .project:nth-of-type(2) {
-        --project-item-color: rgb(16, 203, 172);
-        --project-item-gradient-colors: rgb(173, 221, 213), rgb(16, 203, 172);
-      }
-
-      .project:nth-of-type(3) {
-        --project-item-color: rgb(129, 192, 160);
-        --project-item-gradient-colors: rgb(138, 194, 166), rgb(35, 197, 116);
-      }
-
-      .project:nth-of-type(4) {
-        --project-item-color: rgb(189, 214, 167);
-        --project-item-gradient-colors: rgb(199, 215, 185), rgb(135, 182, 94);
-      }
-
-      .project:nth-of-type(1) {
-        grid-area: a;
-      }
-
-      .project:nth-of-type(2) {
-        grid-area: b;
-      }
-
-      .project:nth-of-type(3) {
-        grid-area: c;
-      }
-
-      .project:nth-of-type(4) {
-        grid-area: d;
-      }
-
-      @container main (min-width: 58em) {
-        .projects {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          grid-template-rows: 1fr 1fr;
-          /* grid-auto-flow: column dense; */
-          justify-content: center;
-          flex-wrap: wrap;
-          gap: 2rem;
-          transition:
-            grid-template-columns cubic-bezier(0.23, 1, 0.32, 1) 0.25s,
-            grid-template-rows cubic-bezier(0.23, 1, 0.32, 1) 0.25s;
-          will-change: grid-template-columns, grid-template-rows;
-          grid-template-areas:
-            'a b'
-            'c d';
-        }
-      }
-
-      .waves {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        filter: brightness(0.4);
-        justify-content: center;
-        max-width: 56rem;
-        margin: 4rem auto;
-        text-align: center;
-        font-size: 2.5rem;
-        width: 100%;
-      }
-
-      .waves:nth-of-type(1) {
-        margin-bottom: 2rem;
-      }
-
-      .waves:nth-of-type(2) {
-        transform: rotate(180deg);
-        margin-top: 2rem;
-        margin-bottom: 4rem;
-      }
-
-      @container main (min-width: 58em) {
-        .waves {
-          margin: 4rem auto 0;
-        }
-      }
-
-      footer {
-        text-align: center;
-        line-height: 1.9;
-        height: 8rem;
-        background-color: #201b23;
-        font-size: 0.8rem;
-        padding-top: 2rem;
-      }
-
-      /* End Page Styles */
-    </style>
+      </style>
+    </noscript>
   </head>
-
   <body>
-    <header class='introduction'>
-      <div class='header-content'>
-        <div class='header-image'>
-          <NameImage />
-        </div>
-        <h1 class='sr-only'>Nico Mitchell</h1>
-        <div class='subtitle'>
+    <a class="skip" href="#work">
+      Skip to experience
+    </a>
+    <header class="hero">
+      <div class="top wrap">
+        <h1 aria-label="Nico Mitchell">
+          {['Nico', 'Mitchell'].map((word, w) => (
+            <span class="row" aria-hidden="true">
+              {[...word].map((ch, i) => (
+                <span class="l" style={`--w:${widths[w][i]}%`}>
+                  {ch}
+                </span>
+              ))}
+            </span>
+          ))}
+        </h1>
+        <div>
           <p>
-            Hey 👋! I'm a Principal Frontend Engineer based out of Detroit Metro in Michigan.
-            <br />Currently, I work remotely building AI Frontend at Atlassian. Previously, 
-            Frontend at Cribl, Engineering Manager and Frontend at Netlify, and Frontend at Shogun.
+            I'm a Staff Software Engineer at Convr. Previously at Atlassian, Cribl, Netlify and
+            Shogun. I live in Metro Detroit.
+          </p>
+          <nav aria-label="Main">
+            <ul>
+              <li>
+                <a href="#work">Experience</a>
+              </li>
+              <li>
+                <a href="#projects">Projects</a>
+              </li>
+              <li>
+                <a href="#about">About</a>
+              </li>
+              <li>
+                <a href="#contact">Contact</a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+      </div>
+      <div class="stage" id="stage">
+        <canvas
+          id="gl"
+          role="img"
+          aria-label="An abstract painting of triangles, circles, squares and arcs floating on a flat ground. Each shape is a note in the sequencer below. Drag to look at it from the side."
+        ></canvas>
+      </div>
+      <div class="score" role="group" aria-label="Step sequencer">
+        <div class="wrap">
+          <div class="bar">
+            <button class="btn main" id="play" aria-pressed="false">
+              Play sound
+            </button>
+            <button class="btn" id="fresh">
+              New painting
+            </button>
+            <button class="btn" id="motion" aria-pressed="false" style="border-radius:0">
+              Pause motion
+            </button>
+            <span class="which" role="status" id="which">
+              Palette 1 of {palettes.length}
+            </span>
+            <label for="tempo">
+              Tempo <input type="range" id="tempo" min="60" max="160" value="104" />
+            </label>
+          </div>
+          <div class="gridwrap" tabindex="0" role="region" aria-label="Score, 6 voices by 16 steps">
+            <div class="grid" id="grid">
+              {voices.map((name, r) => (
+                <div class="gr" role="group" aria-label={name}>
+                  <span>{name}</span>
+                  {Array.from({ length: 16 }, (_, c) => (
+                    <button
+                      class="cell"
+                      data-r={r}
+                      data-c={c}
+                      tabindex={r || c ? -1 : 0}
+                      aria-label={`${name}, step ${c + 1}`}
+                      aria-pressed={String(presets[0][r][c] === 'x')}
+                    >
+                      <i class={`s${r}`} />
+                    </button>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+          <p class="note">
+            Each shape in the painting is a note. Select a step to add or remove one. Arrow keys
+            move between steps.
           </p>
         </div>
-        <SocialLinks colors={colors} />
       </div>
     </header>
     <main>
-      <section class='about'>
-        <h2 class='sr-only'>About</h2>
-        <AvatarImage />
-        <p>
-          I'm an experienced software engineer and engineering leader that loves building products that make
-          people's lives easier and joyful. I'm particularly passionate about the space between code
-          and design, developer experience, and building products that are inclusive and accessible.
-        </p>
-        <p>
-          I've worked in a wide variety of domains, from enterprise software to consumer products.
-          I've worked on a variety of teams, from small startups to large enterprises. I've worked
-          on a variety of products, from frontend developer tools to marketing sites to enterprise
-          software.
-        </p>
-        <p>
-          I cut my teeth on HTML, CSS, PHP and MySQL when I was in high school, long before anyone
-          had ever heard the term "Frontend Engineer". I meandered through college, getting into
-          Art History and attending DIY and experimental house shows in Columbus, Ohio. I eventually
-          found my way to the University of Texas at Austin, where I studied at the School of
-          Information. From that point on, I became obsessed with frontend technologies and building
-          software for the web.
-        </p>
-        <p>
-          Through my experience working a variety of teams and getting to know the people using the
-          software we built along with many lessons learned in school and in life, I've come to
-          believe that the best approach is to follow a few simple rules. Have empathy for your
-          users, be kind to your colleagues, and never stop learning new things. Those three things
-          will get you very far. One more thing, don't forget to have fun! Problems will be
-          constant, but the joy you get from solving them will be fleeting. Don't forget to enjoy
-          the ride 🎢.
-        </p>
-        <p>
-          Outside of work and my career, I'm a proud parent to a beautiful daughter and certified
-          wild child. As a family, we enjoy traveling to new places, playing board
-          games, reading books, playing music and watching movies. Personally, I enjoy listening to a bunch of
-          different kinds of music, reading, playing around with synthesizers and vintage keyboards,
-          skateboarding, drawing and running.
-        </p>
+      <section class="work" id="work" aria-labelledby="hw">
+        <div class="wrap">
+          <h2 id="hw">Experience</h2>
+          <ol class="parts">
+            <li class="part">
+              <h3>Convr</h3>
+              <p>Staff Software Engineer (current)</p>
+              <svg viewBox="0 0 160 100" aria-hidden="true">
+                <path class="a" d="M22 14a36 36 0 0 1 0 72Z" fill="var(--g)" />
+                <path class="b" d="M138 14a36 36 0 0 0 0 72Z" fill="var(--o)" />
+                <circle cx="80" cy="50" r="25" fill="var(--ink)" />
+                <circle cx="80" cy="50" r="10" fill="var(--y)" />
+                <path d="M8 50h144" stroke="var(--ink)" stroke-width="3" />
+              </svg>
+            </li>
+            <li class="part">
+              <h3>Atlassian</h3>
+              <p>Principal Frontend Engineer, AI</p>
+              <svg viewBox="0 0 160 100" aria-hidden="true">
+                <circle class="a" cx="58" cy="50" r="42" fill="var(--b)" />
+                <circle cx="66" cy="42" r="20" fill="var(--ink)" />
+                <path class="b" d="M80 92 122 8 158 92Z" fill="var(--y)" />
+                <path d="M10 88 150 14" stroke="var(--ink)" stroke-width="3" />
+              </svg>
+            </li>
+            <li class="part">
+              <h3>Cribl</h3>
+              <p>Frontend Engineer</p>
+              <svg viewBox="0 0 160 100" aria-hidden="true">
+                <path class="a" d="M30 78a45 45 0 0 1 90 0Z" fill="var(--o)" />
+                <g class="b" fill="var(--ink)">
+                  <path d="M92 12h14v14H92zM106 26h14v14h-14zM120 12h14v14h-14zM120 40h14v14h-14z" />
+                </g>
+                <path d="M12 30q20-24 40 0t40 0" fill="none" stroke="var(--r)" stroke-width="5" />
+              </svg>
+            </li>
+            <li class="part">
+              <h3>Netlify</h3>
+              <p>Engineering Manager, Frontend Engineer</p>
+              <svg viewBox="0 0 160 100" aria-hidden="true">
+                <rect class="a" x="24" y="20" width="56" height="56" fill="var(--g)" />
+                <rect class="b" x="66" y="36" width="56" height="56" fill="var(--r)" />
+                <circle cx="128" cy="24" r="16" fill="none" stroke="var(--ink)" stroke-width="4" />
+                <circle cx="128" cy="24" r="6" fill="var(--y)" />
+              </svg>
+            </li>
+            <li class="part">
+              <h3>Shogun</h3>
+              <p>Frontend Engineer</p>
+              <svg viewBox="0 0 160 100" aria-hidden="true">
+                <path class="a" d="M80 6 124 50 80 94 36 50Z" fill="var(--v)" />
+                <path d="M20 70h120M20 78h120M20 86h120" stroke="var(--ink)" stroke-width="3" />
+                <circle class="b" cx="104" cy="34" r="14" fill="var(--y)" />
+              </svg>
+            </li>
+          </ol>
+        </div>
       </section>
-
-      <div class='waves'>
-        <Wave color={altColors[9]} />
-        <Wave color={altColors[11]} />
-        <Wave color={altColors[13]} />
-      </div>
-      <section class='projects'>
-        <h2 class='sr-only'>Projects</h2>
-        <a href='https://oldmanyellsat.netlify.app' class='project'>
-          Meme Generator ↗
-          <span>Old man yells at cloud</span>
-        </a>
-        <a href='https://frontend-chat.netlify.app' class='project'>
-          Frontend Chat ↗
-          <span>Discover frontend chat communities</span>
-        </a>
-        <a href='https://cuuute.netlify.app' class='project'>
-          Cuuuute ↗
-
-          <span>A cute animal for every PR</span>
-        </a>
-        <a href='https://cymharu.netlify.app' class='project'>
-          Cymharu ↗
-
-          <span>Compare city data side-by-side</span>
-        </a>
+      <section class="proj" id="projects" aria-labelledby="hp">
+        <div class="wrap">
+          <h2 id="hp">Projects</h2>
+          <div class="tiles">
+            <a
+              class="tile"
+              style="--c:var(--bS)"
+              href="https://frontend-chat.netlify.app"
+              target="_blank"
+              rel="noopener"
+            >
+              <svg viewBox="0 0 600 360" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+                <circle class="a" cx="200" cy="120" r="92" fill="var(--y)" />
+                <circle class="b" cx="330" cy="130" r="70" fill="var(--r)" />
+                <circle cx="440" cy="110" r="46" fill="var(--p)" />
+                <circle cx="516" cy="126" r="26" fill="var(--w)" />
+                <path d="M60 40 560 210" stroke="var(--ink)" stroke-width="5" />
+              </svg>
+              <h3>Frontend Chat</h3>
+              <p>A directory of chat communities for frontend developers.</p>
+            </a>
+            <a
+              class="tile"
+              style="--c:var(--p);--t:var(--dark)"
+              href="https://cuuute.netlify.app"
+              target="_blank"
+              rel="noopener"
+            >
+              <svg viewBox="0 8 300 220" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                <path class="a" d="M70 90 100 20l36 52Z" fill="var(--v)" />
+                <path class="b" d="M170 72l36-52 26 72Z" fill="var(--v)" />
+                <circle cx="150" cy="130" r="82" fill="var(--v)" />
+                <circle cx="118" cy="122" r="16" fill="var(--light)" />
+                <circle cx="182" cy="122" r="16" fill="var(--light)" />
+                <circle cx="122" cy="124" r="7" fill="var(--dark)" />
+                <circle cx="178" cy="124" r="7" fill="var(--dark)" />
+                <path d="M138 156h24l-12 14Z" fill="var(--o)" />
+              </svg>
+              <h3>Cuuuute</h3>
+              <p>Adds a cute animal picture to your pull requests.</p>
+            </a>
+            <a
+              class="tile"
+              style="--c:var(--w);--t:var(--ink)"
+              href="https://oldmanyellsat.netlify.app"
+              target="_blank"
+              rel="noopener"
+            >
+              <svg viewBox="0 8 300 220" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                <path class="a" d="M20 220 92 96l58 124Z" fill="var(--r)" />
+                <path
+                  d="M116 130 176 96M122 150l66-10M118 170l58 16"
+                  stroke="var(--ink)"
+                  stroke-width="6"
+                />
+                <g class="b" fill="var(--s)">
+                  <circle cx="212" cy="86" r="34" />
+                  <circle cx="250" cy="70" r="40" />
+                  <circle cx="272" cy="100" r="30" />
+                </g>
+              </svg>
+              <h3>Meme Generator</h3>
+              <p>Makes "Old Man Yells At" memes.</p>
+            </a>
+            <a
+              class="tile"
+              style="--c:var(--gS)"
+              href="https://cymharu.netlify.app"
+              target="_blank"
+              rel="noopener"
+            >
+              <svg viewBox="0 0 600 360" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+                <path d="M300 0v230" stroke="var(--w)" stroke-width="4" />
+                <g class="a">
+                  <path d="M90 220V90h50v130M150 220V50h46v170M206 220v-90h50v90" fill="var(--y)" />
+                </g>
+                <g class="b">
+                  <path
+                    d="M344 220V120h50v100M404 220V80h40v140M454 220V30h56v190"
+                    fill="var(--ink)"
+                  />
+                </g>
+                <circle cx="300" cy="60" r="26" fill="var(--r)" />
+              </svg>
+              <h3>Cymharu</h3>
+              <p>Compares city data side by side.</p>
+            </a>
+          </div>
+        </div>
       </section>
-      <div class='waves'>
-        <Wave color={altColors[16]} />
-        <Wave color={altColors[15]} />
-        <Wave color={altColors[13]} />
-      </div>
+      <section class="about" id="about" aria-labelledby="ha">
+        <div class="wrap two">
+          <div>
+            <h2 id="ha">About</h2>
+            <svg viewBox="0 0 520 340" aria-hidden="true">
+              <g fill="none" stroke="var(--s)" stroke-width="3">
+                <path d="M10 260h500M10 276h500M10 292h500M10 308h500M10 324h500" />
+              </g>
+              <circle cx="150" cy="140" r="104" fill="var(--o)" />
+              <circle cx="150" cy="140" r="66" fill="var(--r)" />
+              <circle cx="150" cy="140" r="26" fill="var(--ink)" />
+              <path d="M250 292 330 40 420 292Z" fill="var(--y)" />
+              <path d="M300 210h200v40H300z" fill="var(--b)" />
+              <path
+                d="M320 210v24M340 210v24M372 210v24M392 210v24M412 210v24M444 210v24M464 210v24"
+                stroke="var(--w)"
+                stroke-width="8"
+              />
+              <path d="M60 330Q200 180 480 60" fill="none" stroke="var(--p)" stroke-width="7" />
+            </svg>
+          </div>
+          <div class="txt">
+            <p>
+              I love building products that make people's lives easier and more joyful, and I'm
+              happiest in the space between code and design.
+            </p>
+            <p>
+              I started with HTML, CSS, PHP and MySQL in high school, long before anyone had heard
+              the term "Frontend Engineer". In college I got into art history and went to DIY and
+              experimental house shows in Columbus, Ohio. I eventually found my way to the School of
+              Information at the University of Texas at Austin.
+            </p>
+            <p>
+              Since then I've worked at small startups and large enterprises, on developer tools,
+              marketing sites and enterprise software.
+            </p>
+            <p>
+              Outside work I'm a parent, a runner and a bedroom musician. I collect records and
+              vintage clothing, and I like modern art, film and old video games.
+            </p>
+            <h3>What I try to do</h3>
+            <ul class="rules">
+              <li>Have empathy for users</li>
+              <li>Be kind to colleagues</li>
+              <li>Keep learning</li>
+              <li>Have fun</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+      <section class="end" id="contact" aria-labelledby="hc">
+        <div class="wrap">
+          <h2 id="hc">Contact</h2>
+          <p class="lead">The best places to reach me or see what I'm working on.</p>
+          <div class="links">
+            <a href="https://github.com/nimi" target="_blank" rel="noopener">
+              GitHub
+            </a>
+            <a
+              href="https://bsky.app/profile/nicomitchell.bsky.social"
+              target="_blank"
+              rel="noopener"
+            >
+              Bluesky
+            </a>
+            <a href="https://linkedin.com/in/nicomitchelldev/" target="_blank" rel="noopener">
+              LinkedIn
+            </a>
+          </div>
+        </div>
+      </section>
     </main>
-    <footer>
-      <div class='footer-content'>
-        <p>
-          Built with <a href='https://astro.build'>Astro</a> and <a href='https://netlify.com'
-            >Netlify</a
-          >.
-        </p>
-        <p>
-          This page was last built on {`${month + 1}/${day}/${year}`} by <a
-            href='https://nicomitchell.com'>Nico Mitchell</a
-          >
-        </p>
-      </div>
-    </footer>
+
+    <script>
+      import '../scripts/home'
+    </script>
   </body>
 </html>
-
-<script>
-  const debounce = (fn) => {
-    let frame
-    return (...params) => {
-      if (frame) {
-        cancelAnimationFrame(frame)
-      }
-      frame = requestAnimationFrame(() => {
-        fn(...params)
-      })
-    }
-  }
-
-  const storeScroll = () => {
-    const position = (Math.ceil(window.scrollY / 400) * 400).toString()
-    document.documentElement.dataset.scroll = position
-  }
-
-  const main = () => {
-    document.addEventListener('scroll', debounce(storeScroll), { passive: true })
-
-    storeScroll()
-
-    window.history.scrollRestoration = 'auto'
-  }
-
-  main()
-</script>
