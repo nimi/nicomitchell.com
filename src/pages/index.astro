@@ -9,7 +9,31 @@ import { palettes, paletteCss } from '../lib/palettes'
 import { presets, voices } from '../lib/score'
 
 const title = 'Nico Mitchell, Staff Software Engineer'
-const description = 'Nico Mitchell is a Staff Software Engineer at Convr, based in Metro Detroit.'
+const url = 'https://nicomitchell.com/'
+const description =
+  'Nico Mitchell is a Staff Software Engineer at Convr in Metro Detroit. Previously at Atlassian, Cribl, Netlify and Shogun.'
+
+/* tells search engines who the page is about, and which profiles belong to them */
+const profile = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  url,
+  name: title,
+  mainEntity: {
+    '@type': 'Person',
+    name: 'Nico Mitchell',
+    url,
+    jobTitle: 'Staff Software Engineer',
+    worksFor: { '@type': 'Organization', name: 'Convr' },
+    alumniOf: { '@type': 'CollegeOrUniversity', name: 'University of Texas at Austin' },
+    homeLocation: { '@type': 'Place', name: 'Metro Detroit, Michigan' },
+    sameAs: [
+      'https://github.com/nimi',
+      'https://bsky.app/profile/nicomitchell.bsky.social',
+      'https://linkedin.com/in/nicomitchelldev/',
+    ],
+  },
+}
 
 // each letter of the name has its own width, and stretches when a note plays
 const widths = [
@@ -21,7 +45,8 @@ const widths = [
 <!doctype html>
 <html lang="en">
   <head>
-    <BaseHead {title} {description} permalink="https://nicomitchell.com/" />
+    <BaseHead {title} {description} permalink={url} />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(profile)} />
     <link rel="preload" href={anybody} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={instrument} as="font" type="font/woff2" crossorigin />
     <style is:inline set:html={paletteCss} />
@@ -54,13 +79,12 @@ const widths = [
     </a>
     <header class="hero">
       <div class="top wrap">
-        <h1 aria-label="Nico Mitchell">
+        <h1>
+          <span class="sr-only">Nico Mitchell</span>
           {['Nico', 'Mitchell'].map((word, w) => (
             <span class="row" aria-hidden="true">
               {[...word].map((ch, i) => (
-                <span class="l" style={`--w:${widths[w][i]}%`}>
-                  {ch}
-                </span>
+                <span class="l" data-letter={ch} style={`--w:${widths[w][i]}%`} />
               ))}
             </span>
           ))}
