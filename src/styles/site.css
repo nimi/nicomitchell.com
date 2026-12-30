@@ -386,11 +386,13 @@ section {
   overflow: hidden;
 }
 .tile:nth-child(1),
-.tile:nth-child(4) {
+.tile:nth-child(4),
+.tile:nth-child(5) {
   grid-column: span 4;
 }
 .tile:nth-child(2),
-.tile:nth-child(3) {
+.tile:nth-child(3),
+.tile:nth-child(6) {
   grid-column: span 2;
 }
 .tile svg {
@@ -412,6 +414,7 @@ section {
 .tile:focus-visible .b {
   transform: translate(-10%, 8%) rotate(-18deg);
 }
+.tile:nth-child(2) svg,
 .tile:nth-child(3) svg {
   height: calc(100% - 10rem);
 }
