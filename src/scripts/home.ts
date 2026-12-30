@@ -155,16 +155,23 @@ function setMotion(on: boolean) {
 
 motion.addEventListener('click', () => setMotion(!moving))
 reduced.addEventListener('change', (e) => setMotion(!e.matches))
-document.addEventListener('visibilitychange', schedule)
+document.addEventListener('visibilitychange', () => {
+  if (sound && !document.hidden) synth?.wake()
+  schedule()
+})
 new IntersectionObserver(([entry]) => {
   visible = entry.isIntersecting
   schedule()
 }).observe(stage)
 
-play.addEventListener('click', async () => {
-  synth ??= createSynth()
-  await synth.resume()
+play.addEventListener('click', () => {
   sound = !sound
+  if (sound) {
+    synth ??= createSynth()
+    synth.start().catch(console.error)
+  } else {
+    synth?.stop()
+  }
   play.setAttribute('aria-pressed', String(sound))
   play.textContent = sound ? 'Stop sound' : 'Play sound'
   schedule()

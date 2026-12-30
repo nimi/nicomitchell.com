@@ -36,19 +36,38 @@ const voices: Voice[] = [
   { freq: 110, wave: 'sawtooth', cutoff: 520, decay: 0.5, gain: 0.24 },
 ]
 
+/**
+ * iPhones mute Web Audio while the silent switch is on, unless the page says it is playing media.
+ * Must be set before the AudioContext starts. Other browsers don't have this and don't need it.
+ */
+const setSession = (type: 'playback' | 'auto') => {
+  const session = (navigator as { audioSession?: { type: string } }).audioSession
+  if (session) session.type = type
+}
+
 export function createSynth() {
+  setSession('playback')
   const ac = new AudioContext()
   const out = new GainNode(ac, { gain: 0.5 })
   const compressor = new DynamicsCompressorNode(ac)
   const delay = new DelayNode(ac, { delayTime: 0.29 })
   const feedback = new GainNode(ac, { gain: 0.34 })
   const wet = new GainNode(ac, { gain: 0.3 })
-  out.connect(compressor).connect(ac.destination)
+  const volume = new GainNode(ac, { gain: 1.6 }) // loud enough for phone speakers
+  out.connect(compressor).connect(volume).connect(ac.destination)
   out.connect(delay).connect(feedback).connect(delay)
   delay.connect(wet).connect(compressor)
 
   return {
-    resume: () => ac.resume(),
+    start() {
+      setSession('playback')
+      return ac.resume()
+    },
+    stop: () => setSession('auto'),
+    /** iOS stops the context for calls and app switches, and doesn't restart it. */
+    wake() {
+      if (ac.state !== 'running') ac.resume().catch(() => {})
+    },
     play(r: number) {
       const v = voices[r]
       const now = ac.currentTime

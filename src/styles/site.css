@@ -178,9 +178,11 @@ h1 .l.hit {
   border-radius: 23px 0 0 23px;
   min-width: 9.5rem;
 }
-.btn:hover {
-  background: var(--ink);
-  color: var(--w);
+@media (hover: hover) {
+  .btn:hover {
+    background: var(--ink);
+    color: var(--w);
+  }
 }
 .which {
   font-size: 0.9688rem;
@@ -246,11 +248,15 @@ input[type='range'] {
 .cell[aria-pressed='true'] i {
   transform: scale(1.25);
 }
-.cell:hover i {
-  transform: scale(0.8);
+@media (hover: hover) {
+  .cell:hover i {
+    transform: scale(0.8);
+  }
 }
-.cell[aria-pressed='true']:hover i {
-  transform: scale(1.4);
+@media (hover: hover) {
+  .cell[aria-pressed='true']:hover i {
+    transform: scale(1.4);
+  }
 }
 .cell.now {
   box-shadow: inset 0 -4px 0 var(--ink);
